@@ -1,0 +1,16 @@
+# Archivos temporales de Visual Studio
+.vs/
+
+# Archivos de compilación
+bin/
+obj/
+
+# Archivos ejecutables y bibliotecas
+*.exe
+*.dll
+*.pdb
+
+# Archivos temporales
+*.cache
+*.suo
+*.user

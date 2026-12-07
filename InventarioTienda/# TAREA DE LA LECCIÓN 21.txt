@@ -1,0 +1,106 @@
+# TAREA DE LA LECCIÓN 21
+
+ 1. Di qué hace cada uno: File.WriteAllText, File.AppendAllText, File.ReadAllLines y File.Exists.
+
+- **File.WriteAllText:** crea un archivo y escribe texto. Si el archivo ya existe, reemplaza su contenido.
+- **File.AppendAllText:** agrega texto al final de un archivo sin borrar lo que ya contiene.
+- **File.ReadAllLines:** lee todas las líneas de un archivo y las devuelve en un arreglo de cadenas.
+- **File.Exists:** comprueba si un archivo existe y devuelve verdadero o falso.
+
+ 2. Escribe el método GuardarCsv que recorra la lista de productos y escriba el archivo con StreamWriter dentro de un bloque using.
+
+private void GuardarCsv(string ruta)
+{
+    using (StreamWriter sw = new StreamWriter(ruta))
+    {
+        sw.WriteLine("Codigo;Nombre;Precio;Cantidad");
+
+        foreach (Producto p in lista)
+        {
+            sw.WriteLine(p.Codigo + ";" + p.Nombre
+                + ";" + p.Precio + ";" + p.Cantidad);
+        }
+    }
+}
+
+
+ 3. Escribe el botón Abrir con OpenFileDialog, comprobación con File.Exists, lectura del CSV y try/catch de IOException.
+
+private void btnAbrirCsv_Click(object sender, EventArgs e)
+{
+    OpenFileDialog dlg = new OpenFileDialog();
+
+    dlg.Filter = "Archivos CSV (*.csv)|*.csv";
+
+    if (dlg.ShowDialog() != DialogResult.OK) return;
+
+    if (!File.Exists(dlg.FileName))
+    {
+        MessageBox.Show("El archivo ya no existe.");
+        return;
+    }
+
+    try
+    {
+        CargarCsv(dlg.FileName);
+    }
+    catch (IOException ex)
+    {
+        MessageBox.Show("Error al leer: " + ex.Message);
+    }
+}
+
+
+Método para cargar los productos:
+
+private void CargarCsv(string ruta)
+{
+    lista.Clear();
+
+    string[] lineas = File.ReadAllLines(ruta);
+
+    for (int i = 1; i < lineas.Length; i++)
+    {
+        string[] p = lineas[i].Split(';');
+
+        Producto producto = new Producto();
+
+        producto.Codigo = p[0];
+        producto.Nombre = p[1];
+        producto.Precio = decimal.Parse(p[2]);
+        producto.Cantidad = int.Parse(p[3]);
+
+        lista.Add(producto);
+    }
+
+    dgvProductos.DataSource = lista;
+}
+
+
+### 4. Escribe los dos botones de JSON: uno que serialice la lista a inventario.json y otro que la deserialice y la muestre en el DataGridView.
+
+**Botón Guardar JSON:**
+
+
+private void btnGuardarJson_Click(object sender, EventArgs e)
+{
+    string ruta = Path.Combine(
+        Application.StartupPath, "inventario.json");
+
+    List<Producto> datos = lista.ToList();
+
+    string json = JsonSerializer.Serialize(datos);
+
+    File.WriteAllText(ruta, json);
+
+    MessageBox.Show("Archivo JSON guardado.");
+}
+
+**Botón Abrir JSON:**
+
+private void btnAbrirJson_Click(object sender, EventArgs e)
+{
+    string ruta = Path.Combine(
+        Application.StartupPath, "inventario.json");
+
+   
